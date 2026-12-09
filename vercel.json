@@ -3,10 +3,10 @@
   "buildCommand": "npm run build",
   "builds": [
     {
-      "src": "dist/index.cjs",
-      "use": "@vercel/node",
+      "src": "client/index.html",
+      "use": "@vercel/static-build",
       "config": {
-        "includeFiles": ["dist/public/**"]
+        "distDir": "dist/public"
       }
     }
   ]
