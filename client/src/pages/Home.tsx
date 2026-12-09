@@ -49,17 +49,17 @@ export default function Home() {
         
         <div className="container mx-auto px-4 relative z-20">
           <div className="max-w-2xl space-y-6">
-            <div className="inline-block px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary font-mono text-sm tracking-widest uppercase">
-              The Future of Computing
+            <div className="inline-block px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary font-mono text-xs tracking-wider uppercase mb-2">
+              Club Laptops & Electronics
             </div>
-            <h1 className="text-5xl md:text-7xl font-display font-bold leading-tight text-glow">
-              UPGRADE YOUR <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent">
-                BATTLESTATION
+            <h1 className="text-4xl md:text-6xl font-sans font-extrabold tracking-tight text-foreground leading-[1.1]">
+              Premium Laptops & <br />
+              <span className="text-primary">
+                Expert Repair Hub
               </span>
             </h1>
-            <p className="text-xl text-muted-foreground leading-relaxed max-w-lg">
-              Experience the pinnacle of performance with our curated selection of high-end gaming laptops and professional workstations.
+            <p className="text-lg text-muted-foreground leading-relaxed max-w-lg font-sans">
+              Your trusted destination for high-performance laptops, custom builds, professional repairs, and genuine accessories in town.
             </p>
             <div className="flex flex-wrap gap-4 pt-4">
               <Link href="/shop">
