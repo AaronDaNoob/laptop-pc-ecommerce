@@ -3,7 +3,6 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertRepairAppointmentSchema, insertSellRequestSchema, insertOrderSchema, insertProductSchema } from "@shared/schema";
 import { fromZodError } from "zod-validation-error";
-import { isAuthenticated, authStorage } from "./replit_integrations/auth";
 
 export async function registerRoutes(
   httpServer: Server,
@@ -200,58 +199,16 @@ export async function registerRoutes(
     }
   });
 
-  app.get("/api/my/orders", isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user?.claims?.sub;
-      if (!userId) {
-        return res.status(400).json({ error: "User ID not found" });
-      }
-      const user = await authStorage.getUser(userId);
-      if (!user?.email) {
-        return res.json([]);
-      }
-      const orders = await storage.getOrdersByEmail(user.email);
-      res.json(orders);
-    } catch (error) {
-      console.error("Error fetching user orders:", error);
-      res.status(500).json({ error: "Failed to fetch orders" });
-    }
+  app.get("/api/my/orders", async (req: any, res) => {
+    res.json([]);
   });
 
-  app.get("/api/my/repair-appointments", isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user?.claims?.sub;
-      if (!userId) {
-        return res.status(400).json({ error: "User ID not found" });
-      }
-      const user = await authStorage.getUser(userId);
-      if (!user?.email) {
-        return res.json([]);
-      }
-      const appointments = await storage.getRepairAppointmentsByEmail(user.email);
-      res.json(appointments);
-    } catch (error) {
-      console.error("Error fetching user repair appointments:", error);
-      res.status(500).json({ error: "Failed to fetch repair appointments" });
-    }
+  app.get("/api/my/repair-appointments", async (req: any, res) => {
+    res.json([]);
   });
 
-  app.get("/api/my/sell-requests", isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user?.claims?.sub;
-      if (!userId) {
-        return res.status(400).json({ error: "User ID not found" });
-      }
-      const user = await authStorage.getUser(userId);
-      if (!user?.email) {
-        return res.json([]);
-      }
-      const requests = await storage.getSellRequestsByEmail(user.email);
-      res.json(requests);
-    } catch (error) {
-      console.error("Error fetching user sell requests:", error);
-      res.status(500).json({ error: "Failed to fetch sell requests" });
-    }
+  app.get("/api/my/sell-requests", async (req: any, res) => {
+    res.json([]);
   });
 
   return httpServer;
