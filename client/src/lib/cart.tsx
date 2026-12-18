@@ -21,17 +21,41 @@ interface CartContextType {
 
 const CartContext = createContext<CartContextType | null>(null);
 
+function isCartItem(value: unknown): value is CartItem {
+  if (!value || typeof value !== "object") return false;
+  const item = value as Partial<CartItem>;
+  return (
+    typeof item.id === "number" &&
+    typeof item.name === "string" &&
+    typeof item.brand === "string" &&
+    typeof item.price === "number" &&
+    Number.isFinite(item.price) &&
+    typeof item.image === "string" &&
+    typeof item.quantity === "number" &&
+    Number.isInteger(item.quantity) &&
+    item.quantity > 0
+  );
+}
+
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>(() => {
-    if (typeof window !== "undefined") {
+    if (typeof window === "undefined") return [];
+
+    try {
       const saved = localStorage.getItem("cart");
-      return saved ? JSON.parse(saved) : [];
+      const parsed: unknown = saved ? JSON.parse(saved) : [];
+      return Array.isArray(parsed) ? parsed.filter(isCartItem) : [];
+    } catch {
+      return [];
     }
-    return [];
   });
 
   useEffect(() => {
-    localStorage.setItem("cart", JSON.stringify(items));
+    try {
+      localStorage.setItem("cart", JSON.stringify(items));
+    } catch {
+      return;
+    }
   }, [items]);
 
   const addItem = (item: Omit<CartItem, "quantity">) => {
