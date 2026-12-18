@@ -28,7 +28,7 @@ export function Navbar() {
   };
 
   return (
-    <nav className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/80 backdrop-blur-md">
+    <nav aria-label="Primary navigation" className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/80 backdrop-blur-md">
       <div className="container mx-auto px-4 h-16 flex items-center justify-between">
         <Link href="/" className="flex items-center gap-2 group" data-testid="link-home-logo">
           <div className="bg-primary/10 p-2 rounded-lg border border-primary/20 group-hover:border-primary/50 transition-colors">
@@ -53,22 +53,24 @@ export function Navbar() {
 
         <div className="flex items-center gap-2">
           <div className="hidden md:flex relative group">
-             <Input 
-              className="w-64 bg-secondary/50 border-transparent focus:border-primary/50 focus:bg-secondary transition-all rounded-full pl-10 h-9" 
-              placeholder="Search specific specs..." 
+             <Input
+               type="search"
+               aria-label="Search products"
+               className="w-64 bg-secondary/50 border-transparent focus:border-primary/50 focus:bg-secondary transition-all rounded-full pl-10 h-9"
+               placeholder="Search specific specs..."
               data-testid="input-search"
             />
             <Search className="h-4 w-4 absolute left-3 top-2.5 text-muted-foreground" />
           </div>
 
           {isLoading ? (
-            <Button variant="ghost" size="icon" className="hover:text-primary" disabled>
+            <Button variant="ghost" size="icon" className="hover:text-primary" aria-label="Account loading" disabled>
               <User className="h-5 w-5 animate-pulse" />
             </Button>
           ) : isAuthenticated && user ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="hover:text-primary relative" data-testid="button-user-menu">
+                <Button variant="ghost" size="icon" className="hover:text-primary relative" aria-label="Open account menu" data-testid="button-user-menu">
                   <Avatar className="h-8 w-8">
                     <AvatarImage src={user.profileImageUrl || undefined} alt={user.firstName || 'User'} />
                     <AvatarFallback className="bg-primary/10 text-primary text-xs">
@@ -104,17 +106,17 @@ export function Navbar() {
             </DropdownMenu>
           ) : (
             <a href="/api/login">
-              <Button variant="ghost" size="icon" className="hover:text-primary" data-testid="button-login">
+              <Button variant="ghost" size="icon" className="hover:text-primary" aria-label="Log in" data-testid="button-login">
                 <LogIn className="h-5 w-5" />
               </Button>
             </a>
           )}
           
           <Link href="/checkout">
-            <Button variant="ghost" size="icon" className="relative hover:text-primary" data-testid="button-cart">
+            <Button variant="ghost" size="icon" className="relative hover:text-primary" aria-label={`Shopping cart${totalItems > 0 ? `, ${totalItems} items` : ''}`} data-testid="button-cart">
               <ShoppingCart className="h-5 w-5" />
               {totalItems > 0 && (
-                <span className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-accent text-accent-foreground text-xs flex items-center justify-center font-bold">
+                <span aria-hidden="true" className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-accent text-accent-foreground text-xs flex items-center justify-center font-bold">
                   {totalItems}
                 </span>
               )}
@@ -123,7 +125,7 @@ export function Navbar() {
 
           <Sheet>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="md:hidden" data-testid="button-mobile-menu">
+              <Button variant="ghost" size="icon" className="md:hidden" aria-label="Open navigation menu" data-testid="button-mobile-menu">
                 <Menu className="h-5 w-5" />
               </Button>
             </SheetTrigger>
