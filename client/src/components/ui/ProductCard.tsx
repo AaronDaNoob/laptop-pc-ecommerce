@@ -64,11 +64,12 @@ export function ProductCard({ id, name, brand, price, image, condition, specs, i
             >
               {condition}
             </Badge>
-            <img 
-              src={image} 
-              alt={name} 
-              className="w-full h-full object-contain transform group-hover:scale-110 transition-transform duration-500 drop-shadow-2xl"
-            />
+             <img
+               src={image}
+               alt={name}
+               loading="lazy"
+               className="w-full h-full object-contain transform group-hover:scale-110 transition-transform duration-500 drop-shadow-2xl"
+             />
             {!inStock && (
               <div className="absolute inset-0 bg-background/60 backdrop-blur-[2px] flex items-center justify-center">
                 <Badge variant="destructive" className="text-lg px-4 py-2">Out of Stock</Badge>
@@ -96,23 +97,23 @@ export function ProductCard({ id, name, brand, price, image, condition, specs, i
         <CardContent className="space-y-3 flex-grow">
           <div className="grid grid-cols-2 gap-2 text-xs">
             <div className="flex items-center gap-1.5 text-muted-foreground bg-secondary/30 p-1.5 rounded border border-border/30">
-              <Cpu className="w-3.5 h-3.5 text-primary" />
+               <Cpu aria-hidden="true" className="w-3.5 h-3.5 text-primary" />
               <span className="truncate">{specs.cpu}</span>
             </div>
             <div className="flex items-center gap-1.5 text-muted-foreground bg-secondary/30 p-1.5 rounded border border-border/30">
-              <CircuitBoard className="w-3.5 h-3.5 text-primary" />
+               <CircuitBoard aria-hidden="true" className="w-3.5 h-3.5 text-primary" />
               <span className="truncate">{specs.gpu}</span>
             </div>
             <div className="flex items-center gap-1.5 text-muted-foreground bg-secondary/30 p-1.5 rounded border border-border/30">
-              <HardDrive className="w-3.5 h-3.5 text-primary" />
+               <HardDrive aria-hidden="true" className="w-3.5 h-3.5 text-primary" />
               <span className="truncate">{specs.ram}</span>
             </div>
             <div className="flex items-center gap-1.5 text-muted-foreground bg-secondary/30 p-1.5 rounded border border-border/30">
-              <Database className="w-3.5 h-3.5 text-primary" />
+               <Database aria-hidden="true" className="w-3.5 h-3.5 text-primary" />
               <span className="truncate">{specs.storage}</span>
             </div>
             <div className="flex items-center gap-1.5 text-muted-foreground bg-secondary/30 p-1.5 rounded border border-border/30 col-span-2">
-              <Monitor className="w-3.5 h-3.5 text-primary" />
+               <Monitor aria-hidden="true" className="w-3.5 h-3.5 text-primary" />
               <span className="truncate">{specs.os}</span>
             </div>
           </div>
