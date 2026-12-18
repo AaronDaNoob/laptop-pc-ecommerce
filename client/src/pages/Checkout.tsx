@@ -124,8 +124,9 @@ export default function Checkout() {
                       <Button 
                         variant="ghost" 
                         size="icon" 
-                        className="h-8 w-8 text-destructive"
-                        onClick={() => removeItem(item.id)}
+                         className="h-8 w-8 text-destructive"
+                         aria-label={`Remove ${item.name} from cart`}
+                         onClick={() => removeItem(item.id)}
                         data-testid={`button-remove-${item.id}`}
                       >
                         <Trash2 className="h-4 w-4" />
@@ -134,18 +135,20 @@ export default function Checkout() {
                         <Button 
                           variant="outline" 
                           size="icon" 
-                          className="h-8 w-8"
-                          onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                           className="h-8 w-8"
+                           aria-label={`Decrease ${item.name} quantity`}
+                           onClick={() => updateQuantity(item.id, item.quantity - 1)}
                           data-testid={`button-decrease-${item.id}`}
                         >
                           <Minus className="h-3 w-3" />
                         </Button>
-                        <span className="w-8 text-center font-mono">{item.quantity}</span>
+                         <span className="w-8 text-center font-mono" aria-label={`${item.name} quantity`} aria-live="polite">{item.quantity}</span>
                         <Button 
                           variant="outline" 
                           size="icon" 
-                          className="h-8 w-8"
-                          onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                           className="h-8 w-8"
+                           aria-label={`Increase ${item.name} quantity`}
+                           onClick={() => updateQuantity(item.id, item.quantity + 1)}
                           data-testid={`button-increase-${item.id}`}
                         >
                           <Plus className="h-3 w-3" />
@@ -183,7 +186,7 @@ export default function Checkout() {
                       <FormItem>
                         <FormLabel>Full Name</FormLabel>
                         <FormControl>
-                          <Input placeholder="John Doe" data-testid="input-checkout-name" {...field} />
+                           <Input placeholder="John Doe" autoComplete="name" data-testid="input-checkout-name" {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -197,7 +200,7 @@ export default function Checkout() {
                       <FormItem>
                         <FormLabel>Email</FormLabel>
                         <FormControl>
-                          <Input placeholder="john@example.com" data-testid="input-checkout-email" {...field} />
+                           <Input type="email" inputMode="email" placeholder="john@example.com" autoComplete="email" data-testid="input-checkout-email" {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -211,7 +214,7 @@ export default function Checkout() {
                       <FormItem>
                         <FormLabel>Phone</FormLabel>
                         <FormControl>
-                          <Input placeholder="(555) 123-4567" data-testid="input-checkout-phone" {...field} />
+                           <Input type="tel" inputMode="tel" placeholder="(555) 123-4567" autoComplete="tel" data-testid="input-checkout-phone" {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
