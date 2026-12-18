@@ -9,6 +9,7 @@ A high-performance e-commerce platform and professional technical repair hub bui
 - **Interactive Shopping Experience**: Real-time cart management, spec inspections, and seamless checkout flow.
 - **Admin Dashboard**: Comprehensive product management, order tracking, and service appointment management.
 - **Modern Dark UI**: Designed with a sleek, high-contrast dark aesthetic tailored for tech enthusiasts and professionals.
+- **Enhanced Accessibility & Reliability**: Fully accessible navigation, product cards, and checkout controls with robust cart storage error recovery and redacted secure API logging.
 
 ## Tech Stack
 
