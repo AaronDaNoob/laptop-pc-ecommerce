@@ -138,10 +138,11 @@ export default function Admin() {
 
   const updateProductMutation = useMutation({
     mutationFn: async (product: { id: number } & typeof emptyProduct) => {
-      const res = await fetch(`/api/products/${product.id}`, {
+      const { id, ...fields } = product;
+      const res = await fetch(`/api/products/${id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...product, price: Math.round(product.price * 100) }),
+        body: JSON.stringify({ ...fields, price: Math.round(fields.price * 100) }),
       });
       if (!res.ok) throw new Error("Failed to update product");
       return res.json();

@@ -19,7 +19,9 @@ const conditionColors: Record<string, string> = {
 
 export default function ProductPage() {
   const [, params] = useRoute("/product/:id");
-  const productId = params?.id ? parseInt(params.id) : null;
+  const rawId = params?.id;
+  const parsedId = rawId && /^\d+$/.test(rawId) ? Number(rawId) : NaN;
+  const productId = Number.isSafeInteger(parsedId) && parsedId > 0 ? parsedId : null;
   
   const { addItem } = useCart();
   const { toast } = useToast();

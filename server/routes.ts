@@ -1,8 +1,21 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertRepairAppointmentSchema, insertSellRequestSchema, insertOrderSchema, insertProductSchema } from "@shared/schema";
+import { insertRepairAppointmentSchema, insertSellRequestSchema, insertOrderSchema, insertProductSchema, updateProductSchema } from "@shared/schema";
 import { fromZodError } from "zod-validation-error";
+
+const MAX_SELL_REQUEST_IMAGES = 10;
+
+function parsePositiveIntId(raw: string): number | null {
+  if (!/^\d+$/.test(raw)) {
+    return null;
+  }
+  const id = Number(raw);
+  if (!Number.isSafeInteger(id) || id <= 0) {
+    return null;
+  }
+  return id;
+}
 
 export async function registerRoutes(
   httpServer: Server,
@@ -20,7 +33,11 @@ export async function registerRoutes(
 
   app.get("/api/products/:id", async (req, res) => {
     try {
-      const product = await storage.getProductById(parseInt(req.params.id));
+      const id = parsePositiveIntId(req.params.id);
+      if (id === null) {
+        return res.status(400).json({ error: "Invalid product ID" });
+      }
+      const product = await storage.getProductById(id);
       if (!product) {
         return res.status(404).json({ error: "Product not found" });
       }
@@ -50,12 +67,26 @@ export async function registerRoutes(
 
   app.put("/api/products/:id", async (req, res) => {
     try {
-      const product = await storage.updateProduct(parseInt(req.params.id), req.body);
+      const id = parsePositiveIntId(req.params.id);
+      if (id === null) {
+        return res.status(400).json({ error: "Invalid product ID" });
+      }
+      const validatedData = updateProductSchema.parse(req.body);
+      if (Object.keys(validatedData).length === 0) {
+        return res.status(400).json({ error: "At least one field is required to update" });
+      }
+      const product = await storage.updateProduct(id, validatedData);
       if (!product) {
         return res.status(404).json({ error: "Product not found" });
       }
       res.json(product);
-    } catch (error) {
+    } catch (error: any) {
+      if (error.name === "ZodError") {
+        return res.status(400).json({
+          error: "Validation failed",
+          details: fromZodError(error).toString()
+        });
+      }
       console.error("Error updating product:", error);
       res.status(500).json({ error: "Failed to update product" });
     }
@@ -63,7 +94,11 @@ export async function registerRoutes(
 
   app.delete("/api/products/:id", async (req, res) => {
     try {
-      const deleted = await storage.deleteProduct(parseInt(req.params.id));
+      const id = parsePositiveIntId(req.params.id);
+      if (id === null) {
+        return res.status(400).json({ error: "Invalid product ID" });
+      }
+      const deleted = await storage.deleteProduct(id);
       if (!deleted) {
         return res.status(404).json({ error: "Product not found" });
       }
@@ -120,6 +155,9 @@ export async function registerRoutes(
       
       if (!validatedData.images || validatedData.images.length === 0) {
         return res.status(400).json({ error: "At least one image is required" });
+      }
+      if (validatedData.images.length > MAX_SELL_REQUEST_IMAGES) {
+        return res.status(400).json({ error: `A maximum of ${MAX_SELL_REQUEST_IMAGES} images is allowed` });
       }
       
       const request = await storage.createSellRequest(validatedData);

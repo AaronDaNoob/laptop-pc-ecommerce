@@ -64,9 +64,12 @@ export const productSpecsSchema = z.object({
 });
 
 export const insertProductSchema = createInsertSchema(products, {
+  price: z.number().int().positive(),
   specs: productSpecsSchema,
   inStock: z.boolean().optional(),
 });
+
+export const updateProductSchema = insertProductSchema.partial().strict();
 
 export const insertRepairAppointmentSchema = createInsertSchema(repairAppointments).omit({
   id: true,
