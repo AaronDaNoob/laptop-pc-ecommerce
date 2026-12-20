@@ -197,6 +197,29 @@ export async function registerRoutes(
     }
   });
 
+  app.post("/api/coupons/validate", async (req, res) => {
+    try {
+      const { code } = req.body;
+      if (!code || typeof code !== "string") {
+        return res.status(400).json({ error: "Coupon code is required" });
+      }
+      const validCoupons: Record<string, { discountPercent: number; description: string }> = {
+        "WELCOME10": { discountPercent: 10, description: "10% off your first order" },
+        "TECH20": { discountPercent: 20, description: "20% off tech hardware" },
+        "VIP50": { discountPercent: 50, description: "50% off VIP promotion" },
+      };
+      const upperCode = code.trim().toUpperCase();
+      const coupon = validCoupons[upperCode];
+      if (!coupon) {
+        return res.status(404).json({ error: "Invalid or expired coupon code" });
+      }
+      res.json({ code: upperCode, ...coupon });
+    } catch (error) {
+      console.error("Error validating coupon:", error);
+      res.status(500).json({ error: "Failed to validate coupon" });
+    }
+  });
+
   app.post("/api/orders", async (req, res) => {
     try {
       const validatedData = insertOrderSchema.parse(req.body);

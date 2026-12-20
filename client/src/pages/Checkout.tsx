@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -27,6 +28,45 @@ export default function Checkout() {
   const { toast } = useToast();
   const [, setLocation] = useLocation();
 
+  const [couponInput, setCouponInput] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState<{ code: string; discountPercent: number; description: string } | null>(null);
+  const [isApplyingCoupon, setIsApplyingCoupon] = useState(false);
+
+  const discountedTotal = appliedCoupon 
+    ? Math.max(0, totalPrice * (1 - appliedCoupon.discountPercent / 100))
+    : totalPrice;
+
+  const handleApplyCoupon = async () => {
+    if (!couponInput.trim()) return;
+    setIsApplyingCoupon(true);
+    try {
+      const res = await fetch("/api/coupons/validate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: couponInput }),
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.error || "Invalid coupon");
+      }
+      const data = await res.json();
+      setAppliedCoupon(data);
+      toast({
+        title: "Coupon Applied!",
+        description: `${data.description} (${data.discountPercent}% off)`,
+      });
+      setCouponInput("");
+    } catch (error: any) {
+      toast({
+        title: "Invalid Coupon",
+        description: error.message || "Could not apply coupon code.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsApplyingCoupon(false);
+    }
+  };
+
   const form = useForm<z.infer<typeof checkoutSchema>>({
     resolver: zodResolver(checkoutSchema),
   });
@@ -42,7 +82,7 @@ export default function Checkout() {
           price: item.price,
           quantity: item.quantity,
         })),
-        totalAmount: Math.round(totalPrice * 100),
+        totalAmount: Math.round(discountedTotal * 100),
       };
 
       const response = await fetch("/api/orders", {
@@ -161,10 +201,45 @@ export default function Checkout() {
             ))}
 
             <Card className="border-border/50 bg-secondary/10">
-              <CardContent className="p-4">
-                <div className="flex justify-between items-center text-lg font-bold">
+              <CardContent className="p-4 space-y-4">
+                <div className="flex gap-2">
+                  <Input 
+                    placeholder="Coupon Code (e.g. WELCOME10)" 
+                    value={couponInput}
+                    onChange={(e) => setCouponInput(e.target.value)}
+                    data-testid="input-coupon"
+                  />
+                  <Button 
+                    variant="outline" 
+                    onClick={handleApplyCoupon}
+                    disabled={isApplyingCoupon || !couponInput.trim()}
+                    data-testid="button-apply-coupon"
+                  >
+                    Apply
+                  </Button>
+                </div>
+                {appliedCoupon && (
+                  <div className="flex justify-between items-center text-sm text-green-400 bg-green-500/10 p-2 rounded border border-green-500/20">
+                    <span>Applied: {appliedCoupon.code} ({appliedCoupon.discountPercent}% off)</span>
+                    <Button 
+                      variant="ghost" 
+                      size="sm" 
+                      className="h-auto p-0 text-destructive hover:bg-transparent"
+                      onClick={() => setAppliedCoupon(null)}
+                      data-testid="button-remove-coupon"
+                    >
+                      Remove
+                    </Button>
+                  </div>
+                )}
+                <div className="flex justify-between items-center text-lg font-bold pt-2 border-t border-border/50">
                   <span>Total</span>
-                  <span className="text-accent">${totalPrice.toLocaleString()}</span>
+                  <div className="text-right">
+                    {appliedCoupon && (
+                      <span className="text-sm line-through text-muted-foreground mr-2">${totalPrice.toLocaleString()}</span>
+                    )}
+                    <span className="text-accent">${discountedTotal.toLocaleString()}</span>
+                  </div>
                 </div>
               </CardContent>
             </Card>
@@ -249,7 +324,7 @@ export default function Checkout() {
                     disabled={orderMutation.isPending}
                     data-testid="button-place-order"
                   >
-                    {orderMutation.isPending ? "Processing..." : `Place Order - $${totalPrice.toLocaleString()}`}
+                    {orderMutation.isPending ? "Processing..." : `Place Order - $${discountedTotal.toLocaleString()}`}
                   </Button>
                 </form>
               </Form>
