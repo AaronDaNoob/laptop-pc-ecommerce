@@ -1,12 +1,13 @@
 import { useRoute, Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, ShoppingCart, Check, Cpu, CircuitBoard, HardDrive, Monitor, Database, Layers, Loader2 } from "lucide-react";
+import { ArrowLeft, ShoppingCart, Check, Cpu, CircuitBoard, HardDrive, Monitor, Database, Layers, Loader2, Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { products as staticProducts } from "@/lib/data";
 import { useCart } from "@/lib/cart";
+import { useWishlist } from "@/lib/wishlist";
 import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
 import type { Product, ProductSpecs } from "@shared/schema";
@@ -24,8 +25,20 @@ export default function ProductPage() {
   const productId = Number.isSafeInteger(parsedId) && parsedId > 0 ? parsedId : null;
   
   const { addItem } = useCart();
+  const { isInWishlist, toggleWishlist } = useWishlist();
   const { toast } = useToast();
   const [added, setAdded] = useState(false);
+
+  const inWish = productId ? isInWishlist(productId) : false;
+
+  const handleToggleWishlist = () => {
+    if (!productId) return;
+    toggleWishlist(productId);
+    toast({
+      title: inWish ? "Removed from Wishlist" : "Added to Wishlist",
+      description: `${product?.name || 'Product'} has been ${inWish ? "removed from" : "added to"} your wishlist.`,
+    });
+  };
 
   const { data: dbProduct, isLoading } = useQuery<Product>({
     queryKey: ["/api/products", productId],
@@ -196,6 +209,15 @@ export default function ProductPage() {
                 ) : (
                   "Notify Me When Available"
                 )}
+              </Button>
+              <Button
+                size="lg"
+                variant="outline"
+                className={`h-14 px-6 border-border/50 ${inWish ? 'text-red-500 border-red-500/50' : ''}`}
+                onClick={handleToggleWishlist}
+                data-testid="button-product-wishlist"
+              >
+                <Heart className={`h-5 w-5 ${inWish ? 'fill-current' : ''}`} />
               </Button>
             </div>
 

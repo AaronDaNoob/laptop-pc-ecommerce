@@ -11,6 +11,7 @@ A high-performance e-commerce platform and professional technical repair hub bui
 - **Modern Dark UI**: Designed with a high-contrast dark aesthetic tailored for tech professionals.
 - **Accessibility and Reliability**: Accessible navigation, product cards, and checkout controls with robust cart storage error recovery and redacted secure API logging.
 - **Real-Time Discount Coupons**: Apply promo codes (such as WELCOME10, TECH20, VIP50) instantly during checkout for dynamic price reductions.
+- **Wishlist & Saved Items**: Persistently save preferred laptops to your wishlist directly from product cards or product detail pages with local storage persistence.
 
 ## Tech Stack
 

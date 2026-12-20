@@ -14,6 +14,7 @@ import ProductPage from "@/pages/ProductPage";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { CartProvider } from "@/lib/cart";
+import { WishlistProvider } from "@/lib/wishlist";
 
 function Router() {
   return (
@@ -34,16 +35,18 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <CartProvider>
-        <TooltipProvider>
-          <div className="min-h-screen flex flex-col bg-background font-sans text-foreground">
-            <Navbar />
-            <main className="flex-grow">
-              <Router />
-            </main>
-            <Footer />
-          </div>
-          <Toaster />
-        </TooltipProvider>
+        <WishlistProvider>
+          <TooltipProvider>
+            <div className="min-h-screen flex flex-col bg-background font-sans text-foreground">
+              <Navbar />
+              <main className="flex-grow">
+                <Router />
+              </main>
+              <Footer />
+            </div>
+            <Toaster />
+          </TooltipProvider>
+        </WishlistProvider>
       </CartProvider>
     </QueryClientProvider>
   );

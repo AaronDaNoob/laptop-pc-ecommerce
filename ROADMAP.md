@@ -6,9 +6,9 @@
 - [x] Shopping cart management and responsive checkout flow
 - [x] Admin dashboard for inventory and order management
 - [x] Real-time discount coupon code application
+- [x] User wishlist and saved items persistence
 
 ## Next-Gen Priorities
 - [ ] Supabase PostgreSQL backend integration for user profiles and live inventory
 - [ ] Stripe checkout session endpoint and automated order receipt PDF generator
-- [ ] User wishlist and saved items persistence
 - [ ] Star ratings and verified purchase product reviews

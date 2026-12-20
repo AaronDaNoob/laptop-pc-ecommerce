@@ -82,7 +82,7 @@ export default function Checkout() {
           price: item.price,
           quantity: item.quantity,
         })),
-        totalAmount: Math.round(discountedTotal * 100),
+        couponCode: appliedCoupon ? appliedCoupon.code : undefined,
       };
 
       const response = await fetch("/api/orders", {

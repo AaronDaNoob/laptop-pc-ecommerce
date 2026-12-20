@@ -1,9 +1,10 @@
 import { motion } from "framer-motion";
-import { ShoppingCart, Check, Cpu, CircuitBoard, HardDrive, Monitor, Database } from "lucide-react";
+import { ShoppingCart, Check, Cpu, CircuitBoard, HardDrive, Monitor, Database, Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { useCart } from "@/lib/cart";
+import { useWishlist } from "@/lib/wishlist";
 import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
 import { Link } from "wouter";
@@ -36,8 +37,11 @@ const conditionColors: Record<string, string> = {
 
 export function ProductCard({ id, name, brand, price, image, condition, specs, inStock }: ProductCardProps) {
   const { addItem } = useCart();
+  const { isInWishlist, toggleWishlist } = useWishlist();
   const { toast } = useToast();
   const [added, setAdded] = useState(false);
+
+  const inWish = isInWishlist(id);
 
   const handleAddToCart = () => {
     addItem({ id, name, brand, price, image });
@@ -49,12 +53,32 @@ export function ProductCard({ id, name, brand, price, image, condition, specs, i
     setTimeout(() => setAdded(false), 2000);
   };
 
+  const handleToggleWishlist = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    toggleWishlist(id);
+    toast({
+      title: inWish ? "Removed from Wishlist" : "Added to Wishlist",
+      description: `${name} has been ${inWish ? "removed from" : "added to"} your wishlist.`,
+    });
+  };
+
   return (
     <motion.div
       whileHover={{ y: -5 }}
       transition={{ duration: 0.2 }}
     >
-      <Card className="group overflow-hidden border-border/50 bg-card/50 backdrop-blur-sm hover:border-primary/50 transition-all duration-300 h-full flex flex-col">
+      <Card className="group overflow-hidden border-border/50 bg-card/50 backdrop-blur-sm hover:border-primary/50 transition-all duration-300 h-full flex flex-col relative">
+        <Button
+          variant="ghost"
+          size="icon"
+          className={`absolute top-3 right-3 z-20 h-9 w-9 rounded-full bg-background/80 backdrop-blur-md border border-border/50 ${inWish ? 'text-red-500 fill-red-500' : 'text-muted-foreground hover:text-foreground'}`}
+          onClick={handleToggleWishlist}
+          aria-label={inWish ? "Remove from wishlist" : "Add to wishlist"}
+          data-testid={`button-wishlist-${id}`}
+        >
+          <Heart className={`h-4 w-4 ${inWish ? 'fill-current' : ''}`} />
+        </Button>
         <Link href={`/product/${id}`} data-testid={`link-product-${id}`}>
           <div className="relative aspect-square overflow-hidden bg-secondary/20 p-6 flex items-center justify-center cursor-pointer">
             <div className="absolute inset-0 bg-gradient-to-tr from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />

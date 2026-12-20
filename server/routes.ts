@@ -222,8 +222,31 @@ export async function registerRoutes(
 
   app.post("/api/orders", async (req, res) => {
     try {
-      const validatedData = insertOrderSchema.parse(req.body);
-      const order = await storage.createOrder(validatedData);
+      const { couponCode, ...orderInput } = req.body;
+      const validatedData = insertOrderSchema.parse(orderInput);
+      
+      // Calculate total server-side
+      const subtotalCents = (validatedData.items as any[]).reduce((acc, item) => acc + (item.price * item.quantity * 100), 0);
+      let finalTotalCents = subtotalCents;
+
+      if (couponCode && typeof couponCode === "string") {
+        const validCoupons: Record<string, number> = {
+          "WELCOME10": 10,
+          "TECH20": 20,
+          "VIP50": 50,
+        };
+        const discountPercent = validCoupons[couponCode.trim().toUpperCase()];
+        if (discountPercent) {
+          finalTotalCents = Math.round(subtotalCents * (1 - discountPercent / 100));
+        }
+      }
+
+      const orderToCreate = {
+        ...validatedData,
+        totalAmount: finalTotalCents,
+      };
+
+      const order = await storage.createOrder(orderToCreate);
       res.status(201).json(order);
     } catch (error: any) {
       if (error.name === "ZodError") {
