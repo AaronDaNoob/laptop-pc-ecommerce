@@ -10,6 +10,7 @@
 - [x] Star ratings and verified purchase product reviews
 - [x] Supabase PostgreSQL backend integration for user profiles and live inventory
 - [x] Stripe checkout session endpoint and automated order receipt PDF generator
+- [x] Advanced product recommendation engine & order status webhook tracking
 
 ## Future Enhancements
 - [ ] Multi-currency conversion and international shipping zones

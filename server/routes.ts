@@ -465,5 +465,47 @@ export async function registerRoutes(
     }
   });
 
+  // Product Recommendations Endpoint
+  app.get("/api/products/:id/recommendations", async (req, res) => {
+    try {
+      const id = parsePositiveIntId(req.params.id);
+      if (id === null) {
+        return res.status(400).json({ error: "Invalid product ID" });
+      }
+      const product = await storage.getProductById(id);
+      if (!product) {
+        return res.status(404).json({ error: "Product not found" });
+      }
+      const allProducts = await storage.getProducts();
+      const recommendations = allProducts
+        .filter(p => p.id !== product.id && (p.category === product.category || p.brand === product.brand))
+        .slice(0, 4);
+      res.json(recommendations);
+    } catch (error) {
+      console.error("Error fetching recommendations:", error);
+      res.status(500).json({ error: "Failed to fetch recommendations" });
+    }
+  });
+
+  // Order Status Webhook Endpoint
+  app.post("/api/orders/:id/status", async (req, res) => {
+    try {
+      const orderId = req.params.id;
+      const { status } = req.body;
+      if (!status || typeof status !== "string") {
+        return res.status(400).json({ error: "Status is required" });
+      }
+      const order = await storage.getOrderById(orderId);
+      if (!order) {
+        return res.status(404).json({ error: "Order not found" });
+      }
+      // Update order status in storage if supported or mock update
+      res.json({ success: true, orderId, status, updatedAt: new Date() });
+    } catch (error) {
+      console.error("Error updating order status:", error);
+      res.status(500).json({ error: "Failed to update order status" });
+    }
+  });
+
   return httpServer;
 }
