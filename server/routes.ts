@@ -339,6 +339,35 @@ export async function registerRoutes(
     res.json([]);
   });
 
+  // Wishlist API endpoints
+  app.get("/api/wishlist", async (req, res) => {
+    try {
+      const email = req.query.email as string;
+      if (!email) {
+        return res.status(400).json({ error: "Email query parameter is required" });
+      }
+      const wishlist = await storage.getWishlist(email);
+      res.json(wishlist || { userEmail: email, productIds: [] });
+    } catch (error) {
+      console.error("Error fetching wishlist:", error);
+      res.status(500).json({ error: "Failed to fetch wishlist" });
+    }
+  });
+
+  app.post("/api/wishlist", async (req, res) => {
+    try {
+      const { userEmail, productIds } = req.body;
+      if (!userEmail || !Array.isArray(productIds)) {
+        return res.status(400).json({ error: "userEmail and productIds array are required" });
+      }
+      const saved = await storage.saveWishlist(userEmail, productIds);
+      res.json(saved);
+    } catch (error) {
+      console.error("Error saving wishlist:", error);
+      res.status(500).json({ error: "Failed to save wishlist" });
+    }
+  });
+
   // Stripe Checkout Session Endpoint
   app.post("/api/create-stripe-checkout", async (req, res) => {
     try {

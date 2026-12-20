@@ -14,7 +14,9 @@ import {
   type Product,
   type InsertProduct,
   type ProductReview,
-  type InsertProductReview
+  type InsertProductReview,
+  type Wishlist,
+  type InsertWishlist
 } from "@shared/schema";
 import { eq, desc } from "drizzle-orm";
 
@@ -42,6 +44,9 @@ export interface IStorage {
 
   getProductReviews(productId: number): Promise<ProductReview[]>;
   createProductReview(review: InsertProductReview): Promise<ProductReview>;
+
+  getWishlist(userEmail: string): Promise<Wishlist | undefined>;
+  saveWishlist(userEmail: string, productIds: number[]): Promise<Wishlist>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -130,6 +135,27 @@ export class DatabaseStorage implements IStorage {
   async createProductReview(review: InsertProductReview): Promise<ProductReview> {
     const [created] = await db.insert(productReviews).values(review).returning();
     return created;
+  }
+
+  async getWishlist(userEmail: string): Promise<Wishlist | undefined> {
+    const [wishlist] = await db.select().from(wishlists).where(eq(wishlists.userEmail, userEmail));
+    return wishlist;
+  }
+
+  async saveWishlist(userEmail: string, productIds: number[]): Promise<Wishlist> {
+    const existing = await this.getWishlist(userEmail);
+    if (existing) {
+      const [updated] = await db.update(wishlists)
+        .set({ productIds, updatedAt: new Date() })
+        .where(eq(wishlists.userEmail, userEmail))
+        .returning();
+      return updated;
+    } else {
+      const [created] = await db.insert(wishlists)
+        .values({ userEmail, productIds })
+        .returning();
+      return created;
+    }
   }
 }
 
