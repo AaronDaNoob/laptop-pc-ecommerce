@@ -16,7 +16,8 @@ import {
   type ProductReview,
   type InsertProductReview,
   type Wishlist,
-  type InsertWishlist
+  type InsertWishlist,
+  wishlists
 } from "@shared/schema";
 import { eq, desc } from "drizzle-orm";
 
