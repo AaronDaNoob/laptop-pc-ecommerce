@@ -554,5 +554,30 @@ export async function registerRoutes(
     }
   });
 
+  // Multi-currency and Shipping
+  app.post("/api/currency/convert", async (req, res) => {
+    const { amount, from, to } = req.body;
+    // Mock conversion
+    const rates: Record<string, number> = { "USD": 1, "EUR": 0.92, "GBP": 0.79 };
+    const converted = Math.round(amount * (rates[to] / rates[from]));
+    res.json({ amount: converted, currency: to });
+  });
+
+  app.post("/api/shipping/calculate", async (req, res) => {
+    const { zone } = req.body;
+    const rates: Record<string, number> = { "US": 0, "EU": 2500, "ROW": 5000 };
+    res.json({ cost: rates[zone] || 5000 });
+  });
+
+  // Admin Analytics
+  app.get("/api/admin/analytics", async (req, res) => {
+    try {
+      const stats = await storage.getAnalytics();
+      res.json(stats);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch analytics" });
+    }
+  });
+
   return httpServer;
 }

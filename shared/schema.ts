@@ -113,6 +113,13 @@ export const productReviews = pgTable("product_reviews", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+export const analytics = pgTable("analytics", {
+  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  metric: text("metric").notNull(),
+  value: integer("value").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 export const insertProductReviewSchema = createInsertSchema(productReviews, {
   rating: z.number().int().min(1).max(5),
   authorName: z.string().min(2, "Name is required"),
@@ -140,4 +147,70 @@ export const insertWishlistSchema = createInsertSchema(wishlists).omit({
 
 export type InsertWishlist = z.infer<typeof insertWishlistSchema>;
 export type Wishlist = typeof wishlists.$inferSelect;
+
+export const stockAlerts = pgTable("stock_alerts", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  productId: integer("product_id").notNull(),
+  email: text("email").notNull(),
+  status: text("status").notNull().default("active"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertStockAlertSchema = createInsertSchema(stockAlerts, {
+  productId: z.number().int().positive(),
+  email: z.string().email("Valid email address is required"),
+}).omit({
+  id: true,
+  status: true,
+  createdAt: true,
+});
+
+export type InsertStockAlert = z.infer<typeof insertStockAlertSchema>;
+export type StockAlert = typeof stockAlerts.$inferSelect;
+
+export const giftCards = pgTable("gift_cards", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  code: varchar("code", { length: 32 }).notNull().unique(),
+  initialBalanceCents: integer("initial_balance_cents").notNull(),
+  currentBalanceCents: integer("current_balance_cents").notNull(),
+  isRedeemed: boolean("is_redeemed").notNull().default(false),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertGiftCardSchema = createInsertSchema(giftCards, {
+  code: z.string().min(4).max(32),
+  initialBalanceCents: z.number().int().positive(),
+  currentBalanceCents: z.number().int().nonnegative(),
+}).omit({
+  id: true,
+  isRedeemed: true,
+  createdAt: true,
+});
+
+export type InsertGiftCard = z.infer<typeof insertGiftCardSchema>;
+export type GiftCard = typeof giftCards.$inferSelect;
+
+export const supportTickets = pgTable("support_tickets", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  email: text("email").notNull(),
+  message: text("message").notNull(),
+  category: text("category").notNull().default("general"),
+  status: text("status").notNull().default("open"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertSupportTicketSchema = createInsertSchema(supportTickets, {
+  name: z.string().min(2, "Name must be at least 2 characters"),
+  email: z.string().email("Valid email address is required"),
+  message: z.string().min(10, "Message must be at least 10 characters"),
+  category: z.string().optional(),
+}).omit({
+  id: true,
+  status: true,
+  createdAt: true,
+});
+
+export type InsertSupportTicket = z.infer<typeof insertSupportTicketSchema>;
+export type SupportTicket = typeof supportTickets.$inferSelect;
 

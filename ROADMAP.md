@@ -11,8 +11,6 @@
 - [x] Supabase PostgreSQL backend integration for user profiles and live inventory
 - [x] Stripe checkout session endpoint and automated order receipt PDF generator
 - [x] Advanced product recommendation engine & order status webhook tracking
-
-## Future Enhancements
-- [ ] Automated stock alerts & restock email notifications
-- [ ] Gift card redemption & store credit system
-- [ ] Live customer support chat widget integration
+- [x] Multi-currency conversion and international shipping zones
+- [x] Automated RMA and return label generation portal
+- [x] Product Analytics Dashboard, Currency API, and Shipping API
