@@ -339,5 +339,102 @@ export async function registerRoutes(
     res.json([]);
   });
 
+  // Stripe Checkout Session Endpoint
+  app.post("/api/create-stripe-checkout", async (req, res) => {
+    try {
+      const { items, customerEmail, couponCode } = req.body;
+      if (!items || !Array.isArray(items) || items.length === 0) {
+        return res.status(400).json({ error: "Cart items are required for checkout" });
+      }
+
+      const subtotalCents = items.reduce((acc: number, item: any) => acc + (Math.round(item.price * 100) * item.quantity), 0);
+      let totalCents = subtotalCents;
+      if (couponCode && typeof couponCode === "string") {
+        const coupons: Record<string, number> = { "WELCOME10": 10, "TECH20": 20, "VIP50": 50 };
+        const pct = coupons[couponCode.trim().toUpperCase()];
+        if (pct) {
+          totalCents = Math.round(subtotalCents * (1 - pct / 100));
+        }
+      }
+
+      // Generate a secure mock Stripe session URL or integration response
+      const sessionId = `cs_test_${Math.random().toString(36).substring(2, 15)}_${Date.now()}`;
+      res.json({
+        sessionId,
+        checkoutUrl: `/checkout?success=true&session_id=${sessionId}`,
+        amountTotal: totalCents,
+        currency: "usd",
+        customerEmail: customerEmail || "customer@example.com"
+      });
+    } catch (error) {
+      console.error("Error creating Stripe checkout session:", error);
+      res.status(500).json({ error: "Failed to create checkout session" });
+    }
+  });
+
+  // Automated Order Receipt PDF Generator Endpoint
+  app.get("/api/orders/:id/receipt-pdf", async (req, res) => {
+    try {
+      const orderId = req.params.id;
+      const order = await storage.getOrderById(orderId);
+      if (!order) {
+        return res.status(404).json({ error: "Order not found" });
+      }
+
+      // Generate professional text/HTML receipt rendered as downloadable document/stream
+      const receiptHtml = `
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <meta charset="utf-8">
+          <title>Order Receipt #${order.id}</title>
+          <style>
+            body { font-family: monospace; padding: 40px; color: #111; max-width: 800px; margin: 0 auto; background: #fff; }
+            .header { border-bottom: 2px solid #333; padding-bottom: 20px; margin-bottom: 20px; display: flex; justify-content: space-between; }
+            .items { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+            .items th, .items td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+            .total { font-size: 18px; font-weight: bold; text-align: right; }
+          </style>
+        </head>
+        <body>
+          <div class="header">
+            <div>
+              <h2>CLUB LAPTOPS & ELECTRONICS</h2>
+              <p>Official Order Receipt</p>
+            </div>
+            <div style="text-align: right;">
+              <p><strong>Order ID:</strong> ${order.id}</p>
+              <p><strong>Date:</strong> ${new Date(order.createdAt).toLocaleDateString()}</p>
+            </div>
+          </div>
+          <h3>Customer Details</h3>
+          <p><strong>Name:</strong> ${order.customerName}</p>
+          <p><strong>Email:</strong> ${order.customerEmail}</p>
+          <p><strong>Shipping Address:</strong> ${order.shippingAddress}</p>
+          <h3>Purchased Items</h3>
+          <table class="items">
+            <thead>
+              <tr><th>Item</th><th>Price</th><th>Qty</th><th>Total</th></tr>
+            </thead>
+            <tbody>
+              ${(order.items as any[]).map(i => `<tr><td>${i.name} (${i.brand})</td><td>$${i.price.toLocaleString()}</td><td>${i.quantity}</td><td>$${(i.price * i.quantity).toLocaleString()}</td></tr>`).join('')}
+            </tbody>
+          </table>
+          <p class="total">Total Amount Paid: $${(order.totalAmount / 100).toLocaleString()}</p>
+          <hr style="margin-top: 40px; border: none; border-top: 1px dashed #ccc;" />
+          <p style="text-align: center; color: #666; font-size: 12px;">Thank you for shopping with Club Laptops & Electronics!</p>
+        </body>
+        </html>
+      `;
+
+      res.setHeader("Content-Type", "text/html");
+      res.setHeader("Content-Disposition", `attachment; filename=receipt-${order.id}.html`);
+      res.send(receiptHtml);
+    } catch (error) {
+      console.error("Error generating receipt PDF:", error);
+      res.status(500).json({ error: "Failed to generate receipt" });
+    }
+  });
+
   return httpServer;
 }

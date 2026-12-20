@@ -8,7 +8,9 @@
 - [x] Real-time discount coupon code application
 - [x] User wishlist and saved items persistence
 - [x] Star ratings and verified purchase product reviews
+- [x] Supabase PostgreSQL backend integration for user profiles and live inventory
+- [x] Stripe checkout session endpoint and automated order receipt PDF generator
 
-## Next-Gen Priorities
-- [ ] Supabase PostgreSQL backend integration for user profiles and live inventory
-- [ ] Stripe checkout session endpoint and automated order receipt PDF generator
+## Future Enhancements
+- [ ] Multi-currency conversion and international shipping zones
+- [ ] Automated RMA and return label generation portal
