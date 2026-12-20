@@ -13,5 +13,5 @@
 - [x] Advanced product recommendation engine & order status webhook tracking
 
 ## Future Enhancements
-- [ ] Multi-currency conversion and international shipping zones
-- [ ] Automated RMA and return label generation portal
+- [x] Multi-currency conversion and international shipping zones
+- [x] Automated RMA and return label generation portal
