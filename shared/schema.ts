@@ -102,3 +102,26 @@ export type SellRequest = typeof sellRequests.$inferSelect;
 
 export type InsertOrder = z.infer<typeof insertOrderSchema>;
 export type Order = typeof orders.$inferSelect;
+
+export const productReviews = pgTable("product_reviews", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  productId: integer("product_id").notNull(),
+  rating: integer("rating").notNull(),
+  authorName: text("author_name").notNull(),
+  comment: text("comment").notNull(),
+  verifiedPurchase: boolean("verified_purchase").notNull().default(false),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertProductReviewSchema = createInsertSchema(productReviews, {
+  rating: z.number().int().min(1).max(5),
+  authorName: z.string().min(2, "Name is required"),
+  comment: z.string().min(5, "Comment must be at least 5 characters"),
+  verifiedPurchase: z.boolean().optional(),
+}).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertProductReview = z.infer<typeof insertProductReviewSchema>;
+export type ProductReview = typeof productReviews.$inferSelect;

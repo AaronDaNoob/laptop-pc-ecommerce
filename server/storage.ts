@@ -4,6 +4,7 @@ import {
   sellRequests,
   orders,
   products,
+  productReviews,
   type RepairAppointment,
   type InsertRepairAppointment,
   type SellRequest,
@@ -11,7 +12,9 @@ import {
   type Order,
   type InsertOrder,
   type Product,
-  type InsertProduct
+  type InsertProduct,
+  type ProductReview,
+  type InsertProductReview
 } from "@shared/schema";
 import { eq, desc } from "drizzle-orm";
 
@@ -36,6 +39,9 @@ export interface IStorage {
   getOrders(): Promise<Order[]>;
   getOrderById(id: string): Promise<Order | undefined>;
   getOrdersByEmail(email: string): Promise<Order[]>;
+
+  getProductReviews(productId: number): Promise<ProductReview[]>;
+  createProductReview(review: InsertProductReview): Promise<ProductReview>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -115,6 +121,15 @@ export class DatabaseStorage implements IStorage {
 
   async getOrdersByEmail(email: string): Promise<Order[]> {
     return await db.select().from(orders).where(eq(orders.customerEmail, email)).orderBy(desc(orders.createdAt));
+  }
+
+  async getProductReviews(productId: number): Promise<ProductReview[]> {
+    return await db.select().from(productReviews).where(eq(productReviews.productId, productId)).orderBy(desc(productReviews.createdAt));
+  }
+
+  async createProductReview(review: InsertProductReview): Promise<ProductReview> {
+    const [created] = await db.insert(productReviews).values(review).returning();
+    return created;
   }
 }
 

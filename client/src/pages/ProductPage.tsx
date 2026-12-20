@@ -10,6 +10,7 @@ import { useCart } from "@/lib/cart";
 import { useWishlist } from "@/lib/wishlist";
 import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
+import { ProductReviewsSection } from "@/components/ui/ProductReviewsSection";
 import type { Product, ProductSpecs } from "@shared/schema";
 
 const conditionColors: Record<string, string> = {
@@ -231,6 +232,8 @@ export default function ProductPage() {
             </Card>
           </div>
         </div>
+
+        <ProductReviewsSection productId={product.id} />
       </div>
     </div>
   );

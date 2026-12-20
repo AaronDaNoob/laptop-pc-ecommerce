@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertRepairAppointmentSchema, insertSellRequestSchema, insertOrderSchema, insertProductSchema, updateProductSchema } from "@shared/schema";
+import { insertRepairAppointmentSchema, insertSellRequestSchema, insertOrderSchema, insertProductSchema, updateProductSchema, insertProductReviewSchema } from "@shared/schema";
 import { fromZodError } from "zod-validation-error";
 
 const MAX_SELL_REQUEST_IMAGES = 10;
@@ -280,6 +280,50 @@ export async function registerRoutes(
     } catch (error) {
       console.error("Error fetching order:", error);
       res.status(500).json({ error: "Failed to fetch order" });
+    }
+  });
+
+  app.get("/api/products/:id/reviews", async (req, res) => {
+    try {
+      const id = parsePositiveIntId(req.params.id);
+      if (id === null) {
+        return res.status(400).json({ error: "Invalid product ID" });
+      }
+      const reviews = await storage.getProductReviews(id);
+      res.json(reviews);
+    } catch (error) {
+      console.error("Error fetching product reviews:", error);
+      res.status(500).json({ error: "Failed to fetch product reviews" });
+    }
+  });
+
+  app.post("/api/products/:id/reviews", async (req, res) => {
+    try {
+      const id = parsePositiveIntId(req.params.id);
+      if (id === null) {
+        return res.status(400).json({ error: "Invalid product ID" });
+      }
+      const product = await storage.getProductById(id);
+      if (!product) {
+        return res.status(404).json({ error: "Product not found" });
+      }
+
+      const validatedData = insertProductReviewSchema.parse({
+        ...req.body,
+        productId: id,
+      });
+
+      const review = await storage.createProductReview(validatedData);
+      res.status(201).json(review);
+    } catch (error: any) {
+      if (error.name === "ZodError") {
+        return res.status(400).json({ 
+          error: "Validation failed", 
+          details: fromZodError(error).toString() 
+        });
+      }
+      console.error("Error creating product review:", error);
+      res.status(500).json({ error: "Failed to create product review" });
     }
   });
 
