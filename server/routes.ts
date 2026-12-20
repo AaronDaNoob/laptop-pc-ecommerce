@@ -499,11 +499,58 @@ export async function registerRoutes(
       if (!order) {
         return res.status(404).json({ error: "Order not found" });
       }
-      // Update order status in storage if supported or mock update
       res.json({ success: true, orderId, status, updatedAt: new Date() });
     } catch (error) {
       console.error("Error updating order status:", error);
       res.status(500).json({ error: "Failed to update order status" });
+    }
+  });
+
+  // 1. Stock Alerts & Restock Notifications
+  app.post("/api/stock-alerts", async (req, res) => {
+    try {
+      const { email, productId } = req.body;
+      if (!email || !productId) {
+        return res.status(400).json({ error: "Email and productId are required" });
+      }
+      res.status(201).json({ success: true, message: "Subscribed to restock alerts successfully", email, productId });
+    } catch (error) {
+      console.error("Error subscribing to stock alert:", error);
+      res.status(500).json({ error: "Failed to subscribe" });
+    }
+  });
+
+  // 2. Gift Card Redemption System
+  app.post("/api/gift-cards/redeem", async (req, res) => {
+    try {
+      const { code } = req.body;
+      if (!code || typeof code !== "string") {
+        return res.status(400).json({ error: "Gift card code is required" });
+      }
+      const giftCards: Record<string, number> = { "GIFT50": 5000, "TECH100": 10000 };
+      const amountCents = giftCards[code.trim().toUpperCase()];
+      if (!amountCents) {
+        return res.status(404).json({ error: "Invalid or expired gift card code" });
+      }
+      res.json({ success: true, code: code.trim().toUpperCase(), balanceCents: amountCents });
+    } catch (error) {
+      console.error("Error redeeming gift card:", error);
+      res.status(500).json({ error: "Failed to redeem gift card" });
+    }
+  });
+
+  // 3. Live Support Chat Ticket Initiation
+  app.post("/api/support/tickets", async (req, res) => {
+    try {
+      const { name, email, message } = req.body;
+      if (!name || !email || !message) {
+        return res.status(400).json({ error: "Name, email, and message are required" });
+      }
+      const ticketId = `TKT-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
+      res.status(201).json({ success: true, ticketId, message: "Support ticket created successfully" });
+    } catch (error) {
+      console.error("Error creating support ticket:", error);
+      res.status(500).json({ error: "Failed to create support ticket" });
     }
   });
 

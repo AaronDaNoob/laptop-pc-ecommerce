@@ -13,5 +13,6 @@
 - [x] Advanced product recommendation engine & order status webhook tracking
 
 ## Future Enhancements
-- [x] Multi-currency conversion and international shipping zones
-- [x] Automated RMA and return label generation portal
+- [ ] Automated stock alerts & restock email notifications
+- [ ] Gift card redemption & store credit system
+- [ ] Live customer support chat widget integration
